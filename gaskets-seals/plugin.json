@@ -1,13 +1,15 @@
 {
   "id": "gaskets-seals",
   "name": "Gaskets, O-Rings & Seals",
-  "version": "0.1.0",
-  "min_host_version": "0.70.0",
-  "description": "Fastener-bolted flange seals and panel feed-throughs: O-ring face-seal gland flanges, bolt-pattern flat gaskets, cable grommets, and PG gland panel cutouts.",
+  "version": "0.2.0",
+  "min_host_version": "0.75.0",
+  "description": "Fastener-bolted flange seals and surface-aware panel cutouts: O-ring face-seal gland flanges, bolt-pattern flat gaskets, cable grommets, PG gland cutouts, and face O-ring grooves.",
   "capabilities": [
     "commands@0.2",
     "forms@0.1",
-    "storage@0.1"
+    "storage@0.1",
+    "user-storage@0.1",
+    "dialog@0.1"
   ],
   "runtime": {
     "module": "gaskets-seals.wasm",
@@ -16,6 +18,9 @@
       "solid.box",
       "solid.cylinder",
       "inspect.measure",
+      "inspect.classify_points",
+      "inspect.distance_to_body",
+      "model.faces",
       "view.fit",
       "plugin.preview"
     ],
@@ -28,6 +33,7 @@
           "flat-gasket",
           "cable-grommet",
           "pg-gland-cutout",
+          "face-oring-groove",
           "edit-last"
         ]
       }
@@ -36,6 +42,7 @@
       {
         "name": "oring-flange",
         "effect": "edit",
+        "dialog_hook": true,
         "input_schema": {
           "type": "object",
           "title": "O-Ring Face-Seal Flange",
@@ -129,6 +136,7 @@
       {
         "name": "flat-gasket",
         "effect": "edit",
+        "dialog_hook": true,
         "input_schema": {
           "type": "object",
           "title": "Bolted Flat Gasket",
@@ -293,6 +301,12 @@
               "default": true,
               "x-solidcraft-section": "Gland"
             },
+            "add_nut_relief": {
+              "type": "boolean",
+              "title": "Add locknut recess",
+              "default": false,
+              "x-solidcraft-section": "Locknut Relief"
+            },
             "nut_relief_od_mm": {
               "type": "number",
               "title": "Locknut relief diameter",
@@ -300,6 +314,7 @@
               "default": 28.0,
               "minimum": 14.0,
               "maximum": 90.0,
+              "x-solidcraft-visible-when": { "field": "add_nut_relief", "eq": true },
               "x-solidcraft-section": "Locknut Relief"
             },
             "nut_relief_depth_mm": {
@@ -309,7 +324,67 @@
               "default": 0.0,
               "minimum": 0.0,
               "maximum": 12.0,
+              "x-solidcraft-visible-when": { "field": "add_nut_relief", "eq": true },
               "x-solidcraft-section": "Locknut Relief"
+            }
+          }
+        }
+      },
+      {
+        "name": "face-oring-groove",
+        "effect": "edit",
+        "dialog_hook": true,
+        "input_schema": {
+          "type": "object",
+          "title": "Face O-Ring Groove Cutout",
+          "x-solidcraft-field-order": "declared",
+          "x-solidcraft-sections": "collapsible",
+          "x-solidcraft-icon": "icons/face-oring-groove.svg",
+          "properties": {
+            "targets": {
+              "type": "array",
+              "title": "Target body",
+              "items": {
+                "type": "string"
+              },
+              "x-solidcraft-selection": "body",
+              "x-solidcraft-section": "Target"
+            },
+            "groove_mean_diameter_mm": {
+              "type": "number",
+              "title": "Groove mean diameter",
+              "unit": "mm",
+              "default": 50.0,
+              "minimum": 12.0,
+              "maximum": 300.0,
+              "x-solidcraft-section": "Gland"
+            },
+            "oring_cs_mm": {
+              "type": "number",
+              "title": "O-ring cross-section",
+              "unit": "mm",
+              "default": 3.0,
+              "minimum": 1.5,
+              "maximum": 7.0,
+              "x-solidcraft-section": "Gland"
+            },
+            "squeeze_pct": {
+              "type": "number",
+              "title": "Target squeeze",
+              "unit": "%",
+              "default": 22.0,
+              "minimum": 12.0,
+              "maximum": 35.0,
+              "x-solidcraft-section": "Gland"
+            },
+            "groove_clearance_mm": {
+              "type": "number",
+              "title": "Groove width allowance",
+              "unit": "mm",
+              "default": 0.9,
+              "minimum": 0.3,
+              "maximum": 2.5,
+              "x-solidcraft-section": "Gland"
             }
           }
         }

@@ -6,10 +6,11 @@ mod seals;
 
 #[cfg(target_arch = "wasm32")]
 mod component {
-    wit_bindgen::generate!({ path: "wit", world: "command-plugin" });
+    wit_bindgen::generate!({ path: "wit", world: "command-dialog-plugin" });
 
     use craft::plugin::types::{FieldFailure, PluginError};
-    use craft::plugin::{commands, forms, storage};
+    use craft::plugin::{commands, forms, storage, user_storage};
+    use exports::craft::plugin::dialog_provider;
     use exports::craft::plugin::entry::Guest;
     use serde_json::{Value, json};
 
@@ -28,6 +29,7 @@ mod component {
                 "flat-gasket" => run_flat_gasket(&params),
                 "cable-grommet" => run_cable_grommet(&params),
                 "pg-gland-cutout" => run_pg_gland(&params),
+                "face-oring-groove" => run_face_oring_groove(&params),
                 "edit-last" => run_edit_last(),
                 other => Err(invalid("entry", format!("unknown entry: {other}"))),
             };
@@ -41,9 +43,36 @@ mod component {
                         false,
                         false,
                     );
+                    if let Some(sq) = params.get("squeeze_pct").and_then(Value::as_f64) {
+                        let _ = user_storage::set("squeeze_pct", &json!(sq).to_string());
+                    }
+                    if let Some(cl) = params.get("groove_clearance_mm").and_then(Value::as_f64) {
+                        let _ = user_storage::set("groove_clearance_mm", &json!(cl).to_string());
+                    }
                 }
             }
             result
+        }
+    }
+
+    impl dialog_provider::Guest for Plugin {
+        fn update_fields(entry: String, values: String) -> Result<String, PluginError> {
+            let parsed: Value =
+                serde_json::from_str(&values).map_err(|e| invalid("values", e.to_string()))?;
+            let get_f64 = |key: &str| -> Option<f64> {
+                user_storage::get(key)
+                    .ok()
+                    .flatten()
+                    .and_then(|s| serde_json::from_str::<Value>(&s).ok())
+                    .and_then(|v| v.as_f64())
+            };
+            Ok(seals::dialog_patches(
+                &entry,
+                &parsed,
+                get_f64("squeeze_pct"),
+                get_f64("groove_clearance_mm"),
+            )
+            .to_string())
         }
     }
 
@@ -120,6 +149,18 @@ mod component {
         Ok(common::measured_bodies(&measure))
     }
 
+    fn classify_top_point(body: &str, cx: f64, cy: f64, z_max: f64) -> Option<String> {
+        let req = json!({ "body": body, "points": [[cx, cy, z_max]] });
+        let reply = commands::run("inspect.classify_points", &req.to_string()).ok()?;
+        let val = parse(&reply).ok()?;
+        val.get("results")?
+            .as_array()?
+            .first()?
+            .get("face")?
+            .as_str()
+            .map(String::from)
+    }
+
     fn first(names: &[String]) -> &str {
         names.first().map(String::as_str).unwrap_or_default()
     }
@@ -174,12 +215,40 @@ mod component {
             .ok_or_else(|| invalid("targets", format!("panel body '{}' was not found", r.target)))?;
         let cx = (body.min[0] + body.max[0]) * 0.5;
         let cy = (body.min[1] + body.max[1]) * 0.5;
-        let steps = seals::pg_gland_steps(&r, cx, cy, body.min[2], body.max[2]).map_err(from_plan)?;
+        let top_face = classify_top_point(&r.target, cx, cy, body.max[2]);
+        let steps =
+            seals::pg_gland_steps(&r, cx, cy, body.min[2], body.max[2]).map_err(from_plan)?;
         let names = run_steps(&steps, vec![r.target.clone()])?;
         Ok(json!({
             "body": first(&names),
             "cutout_diameter_mm": common::round(r.thread_od_mm + r.clearance_mm),
             "anti_rotation_flat": r.anti_rotation_flat,
+            "top_face": top_face,
+        })
+        .to_string())
+    }
+
+    fn run_face_oring_groove(params: &Value) -> Result<String, PluginError> {
+        let r = seals::face_oring_request(params).map_err(from_plan)?;
+        let bodies = measure_bodies()?;
+        let body = bodies
+            .iter()
+            .find(|b| b.name == r.target)
+            .ok_or_else(|| invalid("targets", format!("target body '{}' was not found", r.target)))?;
+        let cx = (body.min[0] + body.max[0]) * 0.5;
+        let cy = (body.min[1] + body.max[1]) * 0.5;
+        let span_xy = (body.max[0] - body.min[0]).min(body.max[1] - body.min[1]);
+        let top_face = classify_top_point(&r.target, cx, cy, body.max[2]);
+        let (steps, depth, width, fill_pct) =
+            seals::face_oring_steps(&r, cx, cy, body.min[2], body.max[2], span_xy)
+                .map_err(from_plan)?;
+        let names = run_steps(&steps, vec![r.target.clone()])?;
+        Ok(json!({
+            "body": first(&names),
+            "top_face": top_face,
+            "groove_depth_mm": common::round(depth),
+            "groove_width_mm": common::round(width),
+            "gland_fill_pct": common::round(fill_pct),
         })
         .to_string())
     }
@@ -210,12 +279,10 @@ mod component {
 
     fn from_plan(err: PlanError) -> PluginError {
         match err {
-            PlanError::Field { field, reason } => {
-                PluginError::InvalidInput(FieldFailure {
-                    field: field.into(),
-                    reason,
-                })
-            }
+            PlanError::Field { field, reason } => PluginError::InvalidInput(FieldFailure {
+                field: field.into(),
+                reason,
+            }),
         }
     }
 
@@ -242,7 +309,6 @@ mod tests {
         assert!((m.groove_width_mm - 4.0).abs() < 1e-6);
         assert!(m.gland_fill_pct > 65.0 && m.gland_fill_pct < 85.0);
         let (steps, _) = seals::oring_flange_steps(&r, 0.0);
-        // 1 flange + groove cut + land join + bore cut + 4 bolt holes = 8
         assert_eq!(steps.len(), 8);
     }
 
@@ -269,7 +335,6 @@ mod tests {
         }))
         .unwrap();
         let steps = seals::flat_gasket_steps(&r, 0.0);
-        // 1 disc + 1 bore + 6 bolt holes = 8
         assert_eq!(steps.len(), 8);
     }
 
@@ -308,5 +373,26 @@ mod tests {
                 ..
             }
         ));
+    }
+
+    #[test]
+    fn face_oring_groove_cuts_gland_ring_and_computes_fill() {
+        let r = seals::face_oring_request(&json!({
+            "targets": [{ "type": "body", "name": "Body1" }],
+            "groove_mean_diameter_mm": 50.0
+        }))
+        .unwrap();
+        let (steps, depth, width, fill) =
+            seals::face_oring_steps(&r, 50.0, 50.0, 0.0, 6.0, 100.0).unwrap();
+        assert_eq!(steps.len(), 2);
+        assert!(depth > 1.5 && width > 3.0 && fill > 60.0);
+    }
+
+    #[test]
+    fn dialog_hook_returns_gland_fill_hint() {
+        let patch = seals::dialog_patches("oring-flange", &json!({}), Some(22.0), Some(0.9));
+        let hint = patch["squeeze_pct"]["hint"].as_str().unwrap();
+        assert!(hint.contains("Fill:"));
+        assert!(hint.contains("optimal"));
     }
 }

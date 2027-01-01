@@ -2,7 +2,7 @@
 
 [![CI](https://github.com/Hainlein4711/solidcraft-gaskets-seals/actions/workflows/release.yml/badge.svg)](https://github.com/Hainlein4711/solidcraft-gaskets-seals/actions/workflows/release.yml)
 
-Fastener-bolted sealing hardware and panel feed-through plugin for [SolidCraft](https://github.com/Hainlein/Solidcraft). Requires SolidCraft 0.70.0 or newer. Generates O-ring face-seal gland flanges, bolted flat gaskets, cable grommets, and PG/metric cable gland panel cutouts.
+Fastener-bolted sealing hardware and panel feed-through plugin for [SolidCraft](https://github.com/Hainlein/Solidcraft). Requires SolidCraft 0.75.0 or newer. Generates O-ring face-seal gland flanges, bolted flat gaskets, cable grommets, and PG/metric cable gland panel cutouts.
 
 ![Gaskets, O-Rings & Seals](images/workshop-card.png)
 

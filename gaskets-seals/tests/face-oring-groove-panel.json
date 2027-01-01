@@ -1,0 +1,24 @@
+{
+  "entry": "face-oring-groove",
+  "design": "sample-panel.sc",
+  "description": "Cut an axial O-ring face-seal groove into the top face of an existing panel body.",
+  "params": {
+    "targets": ["Body1"],
+    "groove_mean_diameter_mm": 50.0,
+    "oring_cs_mm": 3.0,
+    "squeeze_pct": 22.0,
+    "groove_clearance_mm": 0.9
+  },
+  "expect": {
+    "model": {
+      "body_count": 1,
+      "bodies": [
+        {
+          "closed": true,
+          "bbox": { "min": [0, 0, 0], "max": [100, 100, 6] }
+        }
+      ]
+    },
+    "tolerance": 0.5
+  }
+}

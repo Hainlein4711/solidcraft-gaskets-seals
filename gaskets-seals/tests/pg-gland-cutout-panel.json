@@ -3,7 +3,7 @@
   "design": "sample-panel.sc",
   "description": "Cut an M20 cable gland hole with anti-rotation keyway into an existing panel body.",
   "params": {
-    "targets": [{ "type": "body", "name": "Body1" }],
+    "targets": ["Body1"],
     "thread_od_mm": 20.0,
     "clearance_mm": 0.4,
     "anti_rotation_flat": true,
