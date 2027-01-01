@@ -1,0 +1,24 @@
+{
+  "entry": "flat-gasket",
+  "description": "Generate a 6-bolt flat ring gasket.",
+  "params": {
+    "inner_bore_mm": 28.0,
+    "outer_diameter_mm": 82.0,
+    "thickness_mm": 2.0,
+    "bolt_count": 6,
+    "bolt_circle_mm": 62.0,
+    "bolt_hole_mm": 5.5
+  },
+  "expect": {
+    "model": {
+      "body_count": 1,
+      "bodies": [
+        {
+          "closed": true,
+          "bbox": { "min": [0, 0, 0], "max": [82, 82, 2] }
+        }
+      ]
+    },
+    "tolerance": 0.5
+  }
+}

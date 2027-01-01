@@ -1,0 +1,23 @@
+{
+  "entry": "cable-grommet",
+  "description": "Generate a double-flanged cable grommet for an 8 mm cable in a 2.5 mm panel.",
+  "params": {
+    "cable_od_mm": 8.0,
+    "panel_hole_mm": 16.0,
+    "panel_thickness_mm": 2.5,
+    "flange_od_mm": 22.0,
+    "flange_thickness_mm": 2.0
+  },
+  "expect": {
+    "model": {
+      "body_count": 1,
+      "bodies": [
+        {
+          "closed": true,
+          "bbox": { "min": [0, 0, 0], "max": [22, 22, 6.5] }
+        }
+      ]
+    },
+    "tolerance": 0.5
+  }
+}

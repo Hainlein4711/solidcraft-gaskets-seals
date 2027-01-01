@@ -1,0 +1,49 @@
+{
+  "schema": 1,
+  "id": "gaskets-seals",
+  "name": "Gaskets, O-Rings & Seals",
+  "kind": "plugin",
+  "version": "0.1.0",
+  "licence": "Apache-2.0",
+  "min_app_version": "0.70.0",
+  "summary": "Fastener-bolted O-ring face-seal flanges, bolt-pattern flat gaskets, panel cable grommets, and PG/metric gland cutouts.",
+  "description": "README.md",
+  "category": "parts",
+  "tags": [
+    "bolt",
+    "fastener",
+    "gasket",
+    "oring",
+    "seal",
+    "grommet",
+    "flange",
+    "gland"
+  ],
+  "permissions": [],
+  "files": [
+    {
+      "asset": "gaskets-seals-0.1.0.zip",
+      "role": "package"
+    },
+    {
+      "path": "images/workshop-card.png",
+      "role": "image"
+    },
+    {
+      "path": "images/oring-flange.png",
+      "role": "image"
+    },
+    {
+      "path": "images/flat-gasket.png",
+      "role": "image"
+    },
+    {
+      "path": "images/cable-grommet.png",
+      "role": "image"
+    },
+    {
+      "path": "images/pg-gland-cutout.png",
+      "role": "image"
+    }
+  ]
+}

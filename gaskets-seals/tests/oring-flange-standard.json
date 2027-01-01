@@ -1,0 +1,27 @@
+{
+  "entry": "oring-flange",
+  "description": "Generate a 4-bolt O-ring face-seal flange with axial gland groove.",
+  "params": {
+    "bore_mm": 25.0,
+    "outer_diameter_mm": 80.0,
+    "thickness_mm": 10.0,
+    "oring_cs_mm": 3.0,
+    "squeeze_pct": 22.0,
+    "groove_clearance_mm": 0.9,
+    "bolt_count": 4,
+    "bolt_circle_mm": 62.0,
+    "bolt_hole_mm": 5.5
+  },
+  "expect": {
+    "model": {
+      "body_count": 1,
+      "bodies": [
+        {
+          "closed": true,
+          "bbox": { "min": [0, 0, 0], "max": [80, 80, 10] }
+        }
+      ]
+    },
+    "tolerance": 0.5
+  }
+}

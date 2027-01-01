@@ -1,0 +1,329 @@
+{
+  "id": "gaskets-seals",
+  "name": "Gaskets, O-Rings & Seals",
+  "version": "0.1.0",
+  "min_host_version": "0.70.0",
+  "description": "Fastener-bolted flange seals and panel feed-throughs: O-ring face-seal gland flanges, bolt-pattern flat gaskets, cable grommets, and PG gland panel cutouts.",
+  "capabilities": [
+    "commands@0.2",
+    "forms@0.1",
+    "storage@0.1"
+  ],
+  "runtime": {
+    "module": "gaskets-seals.wasm",
+    "data_format": 1,
+    "commands": [
+      "solid.box",
+      "solid.cylinder",
+      "inspect.measure",
+      "view.fit",
+      "plugin.preview"
+    ],
+    "ribbon_groups": [
+      {
+        "label": "Gaskets & Seals",
+        "icon": "icons/oring-flange.svg",
+        "entries": [
+          "oring-flange",
+          "flat-gasket",
+          "cable-grommet",
+          "pg-gland-cutout",
+          "edit-last"
+        ]
+      }
+    ],
+    "entries": [
+      {
+        "name": "oring-flange",
+        "effect": "edit",
+        "input_schema": {
+          "type": "object",
+          "title": "O-Ring Face-Seal Flange",
+          "x-solidcraft-field-order": "declared",
+          "x-solidcraft-sections": "collapsible",
+          "x-solidcraft-icon": "icons/oring-flange.svg",
+          "properties": {
+            "bore_mm": {
+              "type": "number",
+              "title": "Center bore",
+              "unit": "mm",
+              "default": 25.0,
+              "minimum": 8.0,
+              "maximum": 200.0,
+              "x-solidcraft-section": "Flange"
+            },
+            "outer_diameter_mm": {
+              "type": "number",
+              "title": "Outer diameter",
+              "unit": "mm",
+              "default": 80.0,
+              "minimum": 30.0,
+              "maximum": 350.0,
+              "x-solidcraft-section": "Flange"
+            },
+            "thickness_mm": {
+              "type": "number",
+              "title": "Flange thickness",
+              "unit": "mm",
+              "default": 10.0,
+              "minimum": 4.0,
+              "maximum": 35.0,
+              "x-solidcraft-section": "Flange"
+            },
+            "oring_cs_mm": {
+              "type": "number",
+              "title": "O-ring cross-section",
+              "unit": "mm",
+              "default": 3.0,
+              "minimum": 1.5,
+              "maximum": 7.0,
+              "x-solidcraft-section": "Gland"
+            },
+            "squeeze_pct": {
+              "type": "number",
+              "title": "Target squeeze",
+              "unit": "%",
+              "default": 22.0,
+              "minimum": 12.0,
+              "maximum": 35.0,
+              "x-solidcraft-section": "Gland"
+            },
+            "groove_clearance_mm": {
+              "type": "number",
+              "title": "Groove width allowance",
+              "unit": "mm",
+              "default": 0.9,
+              "minimum": 0.3,
+              "maximum": 2.5,
+              "x-solidcraft-section": "Gland"
+            },
+            "bolt_count": {
+              "type": "integer",
+              "title": "Bolt holes",
+              "default": 4,
+              "minimum": 3,
+              "maximum": 12,
+              "x-solidcraft-section": "Bolt Pattern"
+            },
+            "bolt_circle_mm": {
+              "type": "number",
+              "title": "Bolt circle diameter",
+              "unit": "mm",
+              "default": 62.0,
+              "minimum": 20.0,
+              "maximum": 320.0,
+              "x-solidcraft-section": "Bolt Pattern"
+            },
+            "bolt_hole_mm": {
+              "type": "number",
+              "title": "Bolt hole diameter",
+              "unit": "mm",
+              "default": 5.5,
+              "minimum": 2.5,
+              "maximum": 18.0,
+              "x-solidcraft-section": "Bolt Pattern"
+            }
+          }
+        }
+      },
+      {
+        "name": "flat-gasket",
+        "effect": "edit",
+        "input_schema": {
+          "type": "object",
+          "title": "Bolted Flat Gasket",
+          "x-solidcraft-field-order": "declared",
+          "x-solidcraft-sections": "collapsible",
+          "x-solidcraft-icon": "icons/flat-gasket.svg",
+          "properties": {
+            "inner_bore_mm": {
+              "type": "number",
+              "title": "Inner bore",
+              "unit": "mm",
+              "default": 28.0,
+              "minimum": 6.0,
+              "maximum": 220.0,
+              "x-solidcraft-section": "Gasket"
+            },
+            "outer_diameter_mm": {
+              "type": "number",
+              "title": "Outer diameter",
+              "unit": "mm",
+              "default": 82.0,
+              "minimum": 24.0,
+              "maximum": 350.0,
+              "x-solidcraft-section": "Gasket"
+            },
+            "thickness_mm": {
+              "type": "number",
+              "title": "Gasket thickness",
+              "unit": "mm",
+              "default": 2.0,
+              "minimum": 0.5,
+              "maximum": 10.0,
+              "x-solidcraft-section": "Gasket"
+            },
+            "bolt_count": {
+              "type": "integer",
+              "title": "Bolt holes",
+              "default": 4,
+              "minimum": 0,
+              "maximum": 12,
+              "x-solidcraft-section": "Bolt Pattern"
+            },
+            "bolt_circle_mm": {
+              "type": "number",
+              "title": "Bolt circle diameter",
+              "unit": "mm",
+              "default": 62.0,
+              "minimum": 16.0,
+              "maximum": 320.0,
+              "x-solidcraft-section": "Bolt Pattern"
+            },
+            "bolt_hole_mm": {
+              "type": "number",
+              "title": "Bolt hole diameter",
+              "unit": "mm",
+              "default": 5.5,
+              "minimum": 2.5,
+              "maximum": 18.0,
+              "x-solidcraft-section": "Bolt Pattern"
+            }
+          }
+        }
+      },
+      {
+        "name": "cable-grommet",
+        "effect": "edit",
+        "input_schema": {
+          "type": "object",
+          "title": "Panel Cable Grommet",
+          "x-solidcraft-field-order": "declared",
+          "x-solidcraft-sections": "collapsible",
+          "x-solidcraft-icon": "icons/cable-grommet.svg",
+          "properties": {
+            "cable_od_mm": {
+              "type": "number",
+              "title": "Cable outer diameter",
+              "unit": "mm",
+              "default": 8.0,
+              "minimum": 2.0,
+              "maximum": 40.0,
+              "x-solidcraft-section": "Cable"
+            },
+            "panel_hole_mm": {
+              "type": "number",
+              "title": "Panel cutout diameter",
+              "unit": "mm",
+              "default": 16.0,
+              "minimum": 6.0,
+              "maximum": 80.0,
+              "x-solidcraft-section": "Panel"
+            },
+            "panel_thickness_mm": {
+              "type": "number",
+              "title": "Panel wall thickness",
+              "unit": "mm",
+              "default": 2.5,
+              "minimum": 0.8,
+              "maximum": 12.0,
+              "x-solidcraft-section": "Panel"
+            },
+            "flange_od_mm": {
+              "type": "number",
+              "title": "Retention flange OD",
+              "unit": "mm",
+              "default": 22.0,
+              "minimum": 10.0,
+              "maximum": 100.0,
+              "x-solidcraft-section": "Flange"
+            },
+            "flange_thickness_mm": {
+              "type": "number",
+              "title": "Retention flange thickness",
+              "unit": "mm",
+              "default": 2.0,
+              "minimum": 1.0,
+              "maximum": 6.0,
+              "x-solidcraft-section": "Flange"
+            }
+          }
+        }
+      },
+      {
+        "name": "pg-gland-cutout",
+        "effect": "edit",
+        "input_schema": {
+          "type": "object",
+          "title": "PG/Metric Gland Panel Cutout",
+          "x-solidcraft-field-order": "declared",
+          "x-solidcraft-sections": "collapsible",
+          "x-solidcraft-icon": "icons/pg-gland-cutout.svg",
+          "properties": {
+            "targets": {
+              "type": "array",
+              "title": "Panel body",
+              "items": {
+                "type": "string"
+              },
+              "x-solidcraft-selection": "body",
+              "x-solidcraft-section": "Target"
+            },
+            "thread_od_mm": {
+              "type": "number",
+              "title": "Gland thread OD",
+              "unit": "mm",
+              "default": 20.0,
+              "minimum": 10.0,
+              "maximum": 64.0,
+              "x-solidcraft-section": "Gland"
+            },
+            "clearance_mm": {
+              "type": "number",
+              "title": "Hole clearance",
+              "unit": "mm",
+              "default": 0.4,
+              "minimum": 0.1,
+              "maximum": 1.5,
+              "x-solidcraft-section": "Gland"
+            },
+            "anti_rotation_flat": {
+              "type": "boolean",
+              "title": "Anti-rotation keyway notch",
+              "default": true,
+              "x-solidcraft-section": "Gland"
+            },
+            "nut_relief_od_mm": {
+              "type": "number",
+              "title": "Locknut relief diameter",
+              "unit": "mm",
+              "default": 28.0,
+              "minimum": 14.0,
+              "maximum": 90.0,
+              "x-solidcraft-section": "Locknut Relief"
+            },
+            "nut_relief_depth_mm": {
+              "type": "number",
+              "title": "Locknut relief depth",
+              "unit": "mm",
+              "default": 0.0,
+              "minimum": 0.0,
+              "maximum": 12.0,
+              "x-solidcraft-section": "Locknut Relief"
+            }
+          }
+        }
+      },
+      {
+        "name": "edit-last",
+        "effect": "edit",
+        "input_schema": {
+          "type": "object",
+          "title": "Edit Last Seal",
+          "x-solidcraft-icon": "icons/edit-last.svg",
+          "properties": {}
+        }
+      }
+    ]
+  }
+}

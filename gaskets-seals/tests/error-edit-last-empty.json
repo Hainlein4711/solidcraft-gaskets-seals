@@ -1,0 +1,8 @@
+{
+  "entry": "edit-last",
+  "description": "Return invalid_input when edit-last is called before any seal or gasket has been created.",
+  "params": {},
+  "expect": {
+    "error": "invalid_input"
+  }
+}
