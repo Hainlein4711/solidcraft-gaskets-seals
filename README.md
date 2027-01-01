@@ -6,6 +6,12 @@ Fastener-bolted sealing hardware and panel feed-through plugin for [SolidCraft](
 
 ![Gaskets, O-Rings & Seals](images/workshop-card.png)
 
+## Demo
+
+![Gaskets, O-Rings & Seals Demo](images/demo.gif)
+
+[Watch Full HD Demo (MP4)](images/demo.mp4)
+
 ## Tools
 
 - **O-Ring Face-Seal Flange** (`oring-flange`) — Creates a bolted circular flange with an axial O-ring gland groove sized from cross-section, target squeeze percentage, and groove clearance, reporting gland fill percentage.
