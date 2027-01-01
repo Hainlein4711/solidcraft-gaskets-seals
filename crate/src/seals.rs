@@ -3,8 +3,8 @@ use std::f64::consts::PI;
 use serde_json::{Value, json};
 
 use crate::common::{
-    OVERRUN, PlanError, Step, block_step, boolean, cylinder_step, field, integer, number, round,
-    selection_bodies,
+    OVERRUN, PlanError, Step, block_step, boolean, choice, cylinder_step, field, integer, number,
+    round, selection_bodies,
 };
 
 #[derive(Debug, Clone, PartialEq)]
@@ -57,11 +57,57 @@ pub struct PgGlandCutoutRequest {
     pub nut_relief_depth_mm: f64,
 }
 
+fn resolve_oring_cs(params: &Value) -> Result<(String, f64), PlanError> {
+    let std_name = choice(
+        params,
+        "oring_standard",
+        "custom",
+        &[
+            "custom",
+            "AS568-0xx",
+            "AS568-1xx",
+            "AS568-2xx",
+            "AS568-3xx",
+            "ISO-2.0",
+            "ISO-3.0",
+            "ISO-4.0",
+        ],
+    )?;
+    let cs = match std_name.as_str() {
+        "AS568-0xx" => 1.78,
+        "AS568-1xx" => 2.62,
+        "AS568-2xx" => 3.53,
+        "AS568-3xx" => 5.33,
+        "ISO-2.0" => 2.0,
+        "ISO-3.0" => 3.0,
+        "ISO-4.0" => 4.0,
+        _ => number(params, "oring_cs_mm", 3.0, (1.5, 7.0))?,
+    };
+    Ok((std_name, cs))
+}
+
+fn gland_standard_dims(std_name: &str) -> Option<(f64, f64)> {
+    match std_name {
+        "M12" => Some((12.0, 20.0)),
+        "M16" => Some((16.0, 24.0)),
+        "M20" => Some((20.0, 28.0)),
+        "M25" => Some((25.0, 34.0)),
+        "M32" => Some((32.0, 42.0)),
+        "PG7" => Some((12.5, 20.0)),
+        "PG9" => Some((15.2, 24.0)),
+        "PG11" => Some((18.6, 28.0)),
+        "PG13.5" => Some((20.4, 30.0)),
+        "PG16" => Some((22.5, 32.0)),
+        "PG21" => Some((28.3, 40.0)),
+        _ => None,
+    }
+}
+
 pub fn oring_flange_request(params: &Value) -> Result<OringFlangeRequest, PlanError> {
     let bore_mm = number(params, "bore_mm", 25.0, (8.0, 200.0))?;
     let outer_diameter_mm = number(params, "outer_diameter_mm", 80.0, (30.0, 350.0))?;
     let thickness_mm = number(params, "thickness_mm", 10.0, (4.0, 35.0))?;
-    let oring_cs_mm = number(params, "oring_cs_mm", 3.0, (1.5, 7.0))?;
+    let (_oring_std, oring_cs_mm) = resolve_oring_cs(params)?;
     let squeeze_pct = number(params, "squeeze_pct", 22.0, (12.0, 35.0))?;
     let groove_clearance_mm = number(params, "groove_clearance_mm", 0.9, (0.3, 2.5))?;
     let bolt_count = integer(params, "bolt_count", 4, (3, 12))? as usize;
@@ -349,10 +395,22 @@ pub fn pg_gland_request(params: &Value) -> Result<PgGlandCutoutRequest, PlanErro
         .into_iter()
         .next()
         .ok_or_else(|| field("targets", "select a panel body for the cable gland cutout"))?;
-    let thread_od_mm = number(params, "thread_od_mm", 20.0, (10.0, 64.0))?;
+    let gland_std = choice(
+        params,
+        "gland_standard",
+        "custom",
+        &[
+            "custom", "M12", "M16", "M20", "M25", "M32", "PG7", "PG9", "PG11", "PG13.5", "PG16",
+            "PG21",
+        ],
+    )?;
+    let (thread_od_mm, default_nut_od) = match gland_standard_dims(&gland_std) {
+        Some((od, nut_od)) => (od, nut_od),
+        None => (number(params, "thread_od_mm", 20.0, (10.0, 64.0))?, 28.0),
+    };
     let clearance_mm = number(params, "clearance_mm", 0.4, (0.1, 1.5))?;
     let anti_rotation_flat = boolean(params, "anti_rotation_flat", true)?;
-    let nut_relief_od_mm = number(params, "nut_relief_od_mm", 28.0, (14.0, 90.0))?;
+    let nut_relief_od_mm = number(params, "nut_relief_od_mm", default_nut_od, (14.0, 90.0))?;
     let nut_relief_depth_mm = number(params, "nut_relief_depth_mm", 0.0, (0.0, 12.0))?;
 
     if nut_relief_depth_mm > 0.0 && nut_relief_od_mm <= thread_od_mm + clearance_mm + 2.0 {
@@ -431,11 +489,14 @@ pub fn oring_reply(r: &OringFlangeRequest, m: &OringGlandMetrics, body: &str) ->
         "body": body,
         "bore_mm": r.bore_mm,
         "outer_diameter_mm": r.outer_diameter_mm,
+        "oring_cs_mm": round(r.oring_cs_mm),
         "groove_depth_mm": round(m.groove_depth_mm),
         "groove_width_mm": round(m.groove_width_mm),
         "groove_mean_diameter_mm": round(m.groove_mean_diameter_mm),
         "gland_fill_pct": round(m.gland_fill_pct),
         "bolt_count": r.bolt_count,
+        "print_orientation": "groove_up_z",
+        "next_step": "Print with the O-ring groove facing up (Z+) for clean gland walls, or export STEP for CNC turning."
     })
 }
 
@@ -455,7 +516,7 @@ pub fn face_oring_request(params: &Value) -> Result<FaceOringGrooveRequest, Plan
         .next()
         .ok_or_else(|| field("targets", "select a body for the face O-ring groove"))?;
     let groove_mean_diameter_mm = number(params, "groove_mean_diameter_mm", 50.0, (12.0, 300.0))?;
-    let oring_cs_mm = number(params, "oring_cs_mm", 3.0, (1.5, 7.0))?;
+    let (_oring_std, oring_cs_mm) = resolve_oring_cs(params)?;
     let squeeze_pct = number(params, "squeeze_pct", 22.0, (12.0, 35.0))?;
     let groove_clearance_mm = number(params, "groove_clearance_mm", 0.9, (0.3, 2.5))?;
     let groove_w = oring_cs_mm + groove_clearance_mm;
@@ -592,11 +653,38 @@ pub fn dialog_patches(
                 }
             })
         }
-        "face-oring-groove" => {
-            let cs = patched
-                .get("oring_cs_mm")
+        "pg-gland-cutout" => {
+            let std_name = patched
+                .get("gland_standard")
+                .and_then(Value::as_str)
+                .unwrap_or("custom");
+            let (od, nut_od) = gland_standard_dims(std_name).unwrap_or_else(|| {
+                (
+                    patched
+                        .get("thread_od_mm")
+                        .and_then(Value::as_f64)
+                        .unwrap_or(20.0),
+                    28.0,
+                )
+            });
+            let cl = patched
+                .get("clearance_mm")
                 .and_then(Value::as_f64)
-                .unwrap_or(3.0);
+                .unwrap_or(0.4);
+            json!({
+                "gland_standard": {
+                    "hint": format!(
+                        "Cutout Ø{:.1} mm (thread {:.1} + {:.2} mm) | Suggested locknut relief Ø{:.0} mm",
+                        od + cl, od, cl, nut_od
+                    )
+                },
+                "nut_relief_od_mm": {
+                    "default": nut_od
+                }
+            })
+        }
+        "face-oring-groove" => {
+            let cs = resolve_oring_cs(&patched).map(|(_, v)| v).unwrap_or(3.0);
             let sq = patched
                 .get("squeeze_pct")
                 .and_then(Value::as_f64)
@@ -610,7 +698,7 @@ pub fn dialog_patches(
             let fill = (PI * (cs * 0.5).powi(2) / (depth * width).max(1e-6)) * 100.0;
             json!({
                 "squeeze_pct": {
-                    "hint": format!("Groove: {:.2} × {:.2} mm | Gland fill: {:.1}%", depth, width, fill)
+                    "hint": format!("CS {:.2} mm | Groove: {:.2} × {:.2} mm | Gland fill: {:.1}%", cs, depth, width, fill)
                 }
             })
         }

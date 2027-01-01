@@ -1,7 +1,7 @@
 {
   "id": "gaskets-seals",
   "name": "Gaskets, O-Rings & Seals",
-  "version": "0.2.1",
+  "version": "0.3.0",
   "min_host_version": "0.75.0",
   "description": "Fastener-bolted flange seals and surface-aware panel cutouts: O-ring face-seal gland flanges, bolt-pattern flat gaskets, cable grommets, PG gland cutouts, and face O-ring grooves.",
   "capabilities": [
@@ -81,6 +81,22 @@
               "maximum": 35.0,
               "x-solidcraft-section": "Flange"
             },
+            "oring_standard": {
+              "type": "string",
+              "title": "O-ring standard",
+              "enum": [
+                "custom",
+                "AS568-0xx",
+                "AS568-1xx",
+                "AS568-2xx",
+                "AS568-3xx",
+                "ISO-2.0",
+                "ISO-3.0",
+                "ISO-4.0"
+              ],
+              "default": "custom",
+              "x-solidcraft-section": "Gland"
+            },
             "oring_cs_mm": {
               "type": "number",
               "title": "O-ring cross-section",
@@ -88,6 +104,10 @@
               "default": 3.0,
               "minimum": 1.5,
               "maximum": 7.0,
+              "x-solidcraft-visible-when": {
+                "field": "oring_standard",
+                "eq": "custom"
+              },
               "x-solidcraft-section": "Gland"
             },
             "squeeze_pct": {
@@ -270,6 +290,7 @@
       {
         "name": "pg-gland-cutout",
         "effect": "edit",
+        "dialog_hook": true,
         "input_schema": {
           "type": "object",
           "title": "PG/Metric Gland Panel Cutout",
@@ -287,6 +308,26 @@
               "x-solidcraft-section": "Target",
               "x-solidcraft-help": "https://github.com/Hainlein4711/solidcraft-gaskets-seals#readme"
             },
+            "gland_standard": {
+              "type": "string",
+              "title": "Gland norm preset",
+              "enum": [
+                "custom",
+                "M12",
+                "M16",
+                "M20",
+                "M25",
+                "M32",
+                "PG7",
+                "PG9",
+                "PG11",
+                "PG13.5",
+                "PG16",
+                "PG21"
+              ],
+              "default": "custom",
+              "x-solidcraft-section": "Gland"
+            },
             "thread_od_mm": {
               "type": "number",
               "title": "Gland thread OD",
@@ -294,6 +335,10 @@
               "default": 20.0,
               "minimum": 10.0,
               "maximum": 64.0,
+              "x-solidcraft-visible-when": {
+                "field": "gland_standard",
+                "eq": "custom"
+              },
               "x-solidcraft-section": "Gland"
             },
             "clearance_mm": {
@@ -377,6 +422,22 @@
               "maximum": 300.0,
               "x-solidcraft-section": "Gland"
             },
+            "oring_standard": {
+              "type": "string",
+              "title": "O-ring standard",
+              "enum": [
+                "custom",
+                "AS568-0xx",
+                "AS568-1xx",
+                "AS568-2xx",
+                "AS568-3xx",
+                "ISO-2.0",
+                "ISO-3.0",
+                "ISO-4.0"
+              ],
+              "default": "custom",
+              "x-solidcraft-section": "Gland"
+            },
             "oring_cs_mm": {
               "type": "number",
               "title": "O-ring cross-section",
@@ -384,6 +445,10 @@
               "default": 3.0,
               "minimum": 1.5,
               "maximum": 7.0,
+              "x-solidcraft-visible-when": {
+                "field": "oring_standard",
+                "eq": "custom"
+              },
               "x-solidcraft-section": "Gland"
             },
             "squeeze_pct": {

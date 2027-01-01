@@ -1,0 +1,25 @@
+{
+  "entry": "pg-gland-cutout",
+  "design": "sample-panel.sc",
+  "description": "Cut a PG13.5 cable gland hole using the gland_standard preset.",
+  "params": {
+    "targets": ["Body1"],
+    "gland_standard": "PG13.5",
+    "clearance_mm": 0.4,
+    "anti_rotation_flat": true,
+    "add_nut_relief": true,
+    "nut_relief_depth_mm": 2.0
+  },
+  "expect": {
+    "model": {
+      "body_count": 1,
+      "bodies": [
+        {
+          "closed": true,
+          "bbox": { "min": [0, 0, 0], "max": [100, 100, 6] }
+        }
+      ]
+    },
+    "tolerance": 0.5
+  }
+}

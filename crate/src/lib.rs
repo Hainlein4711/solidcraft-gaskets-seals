@@ -185,6 +185,8 @@ mod component {
             "outer_diameter_mm": r.outer_diameter_mm,
             "thickness_mm": r.thickness_mm,
             "bolt_count": r.bolt_count,
+            "print_orientation": "flat_z_up",
+            "next_step": "Print flat in TPU/flex filament or export DXF/SVG for laser cutting."
         })
         .to_string())
     }
@@ -202,6 +204,8 @@ mod component {
             "cable_od_mm": r.cable_od_mm,
             "panel_hole_mm": r.panel_hole_mm,
             "panel_thickness_mm": r.panel_thickness_mm,
+            "print_orientation": "flat_z_up",
+            "next_step": "Print flat on build plate in TPU (95A recommended) for snap-in panel retention."
         })
         .to_string())
     }
@@ -221,9 +225,12 @@ mod component {
         let names = run_steps(&steps, vec![r.target.clone()])?;
         Ok(json!({
             "body": first(&names),
+            "thread_od_mm": r.thread_od_mm,
             "cutout_diameter_mm": common::round(r.thread_od_mm + r.clearance_mm),
             "anti_rotation_flat": r.anti_rotation_flat,
             "top_face": top_face,
+            "print_orientation": "panel_flat",
+            "next_step": "Verify locknut clearance against adjacent enclosure walls before manufacturing."
         })
         .to_string())
     }
@@ -246,9 +253,12 @@ mod component {
         Ok(json!({
             "body": first(&names),
             "top_face": top_face,
+            "oring_cs_mm": common::round(r.oring_cs_mm),
             "groove_depth_mm": common::round(depth),
             "groove_width_mm": common::round(width),
             "gland_fill_pct": common::round(fill_pct),
+            "print_orientation": "groove_up_z",
+            "next_step": "Keep the grooved face Z-up during printing or CNC machining for smooth seal seating."
         })
         .to_string())
     }
@@ -394,5 +404,53 @@ mod tests {
         let hint = patch["squeeze_pct"]["hint"].as_str().unwrap();
         assert!(hint.contains("Fill:"));
         assert!(hint.contains("optimal"));
+    }
+
+    #[test]
+    fn oring_standard_presets_resolve_as568_and_iso() {
+        let r_as568 = seals::oring_flange_request(&json!({
+            "oring_standard": "AS568-2xx",
+            "oring_cs_mm": 3.0
+        }))
+        .unwrap();
+        assert!((r_as568.oring_cs_mm - 3.53).abs() < 1e-6);
+
+        let r_iso = seals::face_oring_request(&json!({
+            "targets": ["Body1"],
+            "oring_standard": "ISO-2.0"
+        }))
+        .unwrap();
+        assert!((r_iso.oring_cs_mm - 2.0).abs() < 1e-6);
+    }
+
+    #[test]
+    fn gland_standard_presets_resolve_m20_and_pg135() {
+        let r_m20 = seals::pg_gland_request(&json!({
+            "targets": ["Body1"],
+            "gland_standard": "M20"
+        }))
+        .unwrap();
+        assert!((r_m20.thread_od_mm - 20.0).abs() < 1e-6);
+
+        let r_pg = seals::pg_gland_request(&json!({
+            "targets": ["Body1"],
+            "gland_standard": "PG13.5"
+        }))
+        .unwrap();
+        assert!((r_pg.thread_od_mm - 20.4).abs() < 1e-6);
+        assert!((r_pg.nut_relief_od_mm - 30.0).abs() < 1e-6);
+    }
+
+    #[test]
+    fn pg_gland_dialog_hook_returns_cutout_hint() {
+        let patch = seals::dialog_patches(
+            "pg-gland-cutout",
+            &json!({ "gland_standard": "PG13.5", "clearance_mm": 0.4 }),
+            None,
+            None,
+        );
+        let hint = patch["gland_standard"]["hint"].as_str().unwrap();
+        assert!(hint.contains("20.8"));
+        assert_eq!(patch["nut_relief_od_mm"]["default"], 30.0);
     }
 }
