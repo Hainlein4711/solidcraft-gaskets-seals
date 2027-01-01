@@ -1,7 +1,7 @@
 {
   "id": "gaskets-seals",
   "name": "Gaskets, O-Rings & Seals",
-  "version": "0.3.0",
+  "version": "0.3.1",
   "min_host_version": "0.75.0",
   "description": "Fastener-bolted flange seals and surface-aware panel cutouts: O-ring face-seal gland flanges, bolt-pattern flat gaskets, cable grommets, PG gland cutouts, and face O-ring grooves.",
   "capabilities": [
@@ -84,18 +84,50 @@
             "oring_standard": {
               "type": "string",
               "title": "O-ring standard",
-              "enum": [
-                "custom",
-                "AS568-0xx",
-                "AS568-1xx",
-                "AS568-2xx",
-                "AS568-3xx",
-                "ISO-2.0",
-                "ISO-3.0",
-                "ISO-4.0"
-              ],
               "default": "custom",
-              "x-solidcraft-section": "Gland"
+              "x-solidcraft-section": "Gland",
+              "oneOf": [
+                {
+                  "const": "custom",
+                  "title": "Custom Cross-Section",
+                  "x-solidcraft-image": "choices/oring-custom.png"
+                },
+                {
+                  "const": "AS568-0xx",
+                  "title": "AS568-0xx (1.78 mm CS)",
+                  "x-solidcraft-image": "choices/oring-as568-0xx.png"
+                },
+                {
+                  "const": "AS568-1xx",
+                  "title": "AS568-1xx (2.62 mm CS)",
+                  "x-solidcraft-image": "choices/oring-as568-1xx.png"
+                },
+                {
+                  "const": "AS568-2xx",
+                  "title": "AS568-2xx (3.53 mm CS)",
+                  "x-solidcraft-image": "choices/oring-as568-2xx.png"
+                },
+                {
+                  "const": "AS568-3xx",
+                  "title": "AS568-3xx (5.33 mm CS)",
+                  "x-solidcraft-image": "choices/oring-as568-3xx.png"
+                },
+                {
+                  "const": "ISO-2.0",
+                  "title": "ISO 3601 2.0 mm CS",
+                  "x-solidcraft-image": "choices/oring-iso-20.png"
+                },
+                {
+                  "const": "ISO-3.0",
+                  "title": "ISO 3601 3.0 mm CS",
+                  "x-solidcraft-image": "choices/oring-iso-30.png"
+                },
+                {
+                  "const": "ISO-4.0",
+                  "title": "ISO 3601 4.0 mm CS",
+                  "x-solidcraft-image": "choices/oring-iso-40.png"
+                }
+              ]
             },
             "oring_cs_mm": {
               "type": "number",
@@ -311,22 +343,70 @@
             "gland_standard": {
               "type": "string",
               "title": "Gland norm preset",
-              "enum": [
-                "custom",
-                "M12",
-                "M16",
-                "M20",
-                "M25",
-                "M32",
-                "PG7",
-                "PG9",
-                "PG11",
-                "PG13.5",
-                "PG16",
-                "PG21"
-              ],
               "default": "custom",
-              "x-solidcraft-section": "Gland"
+              "x-solidcraft-section": "Gland",
+              "oneOf": [
+                {
+                  "const": "custom",
+                  "title": "Custom Thread OD",
+                  "x-solidcraft-image": "choices/gland-custom.png"
+                },
+                {
+                  "const": "M12",
+                  "title": "M12 \u00d7 1.5 (12.0 mm)",
+                  "x-solidcraft-image": "choices/gland-m12.png"
+                },
+                {
+                  "const": "M16",
+                  "title": "M16 \u00d7 1.5 (16.0 mm)",
+                  "x-solidcraft-image": "choices/gland-m16.png"
+                },
+                {
+                  "const": "M20",
+                  "title": "M20 \u00d7 1.5 (20.0 mm)",
+                  "x-solidcraft-image": "choices/gland-m20.png"
+                },
+                {
+                  "const": "M25",
+                  "title": "M25 \u00d7 1.5 (25.0 mm)",
+                  "x-solidcraft-image": "choices/gland-m25.png"
+                },
+                {
+                  "const": "M32",
+                  "title": "M32 \u00d7 1.5 (32.0 mm)",
+                  "x-solidcraft-image": "choices/gland-m32.png"
+                },
+                {
+                  "const": "PG7",
+                  "title": "PG7 (12.5 mm)",
+                  "x-solidcraft-image": "choices/gland-pg7.png"
+                },
+                {
+                  "const": "PG9",
+                  "title": "PG9 (15.2 mm)",
+                  "x-solidcraft-image": "choices/gland-pg9.png"
+                },
+                {
+                  "const": "PG11",
+                  "title": "PG11 (18.6 mm)",
+                  "x-solidcraft-image": "choices/gland-pg11.png"
+                },
+                {
+                  "const": "PG13.5",
+                  "title": "PG13.5 (20.4 mm)",
+                  "x-solidcraft-image": "choices/gland-pg135.png"
+                },
+                {
+                  "const": "PG16",
+                  "title": "PG16 (22.5 mm)",
+                  "x-solidcraft-image": "choices/gland-pg16.png"
+                },
+                {
+                  "const": "PG21",
+                  "title": "PG21 (28.3 mm)",
+                  "x-solidcraft-image": "choices/gland-pg21.png"
+                }
+              ]
             },
             "thread_od_mm": {
               "type": "number",
@@ -425,18 +505,50 @@
             "oring_standard": {
               "type": "string",
               "title": "O-ring standard",
-              "enum": [
-                "custom",
-                "AS568-0xx",
-                "AS568-1xx",
-                "AS568-2xx",
-                "AS568-3xx",
-                "ISO-2.0",
-                "ISO-3.0",
-                "ISO-4.0"
-              ],
               "default": "custom",
-              "x-solidcraft-section": "Gland"
+              "x-solidcraft-section": "Gland",
+              "oneOf": [
+                {
+                  "const": "custom",
+                  "title": "Custom Cross-Section",
+                  "x-solidcraft-image": "choices/oring-custom.png"
+                },
+                {
+                  "const": "AS568-0xx",
+                  "title": "AS568-0xx (1.78 mm CS)",
+                  "x-solidcraft-image": "choices/oring-as568-0xx.png"
+                },
+                {
+                  "const": "AS568-1xx",
+                  "title": "AS568-1xx (2.62 mm CS)",
+                  "x-solidcraft-image": "choices/oring-as568-1xx.png"
+                },
+                {
+                  "const": "AS568-2xx",
+                  "title": "AS568-2xx (3.53 mm CS)",
+                  "x-solidcraft-image": "choices/oring-as568-2xx.png"
+                },
+                {
+                  "const": "AS568-3xx",
+                  "title": "AS568-3xx (5.33 mm CS)",
+                  "x-solidcraft-image": "choices/oring-as568-3xx.png"
+                },
+                {
+                  "const": "ISO-2.0",
+                  "title": "ISO 3601 2.0 mm CS",
+                  "x-solidcraft-image": "choices/oring-iso-20.png"
+                },
+                {
+                  "const": "ISO-3.0",
+                  "title": "ISO 3601 3.0 mm CS",
+                  "x-solidcraft-image": "choices/oring-iso-30.png"
+                },
+                {
+                  "const": "ISO-4.0",
+                  "title": "ISO 3601 4.0 mm CS",
+                  "x-solidcraft-image": "choices/oring-iso-40.png"
+                }
+              ]
             },
             "oring_cs_mm": {
               "type": "number",
