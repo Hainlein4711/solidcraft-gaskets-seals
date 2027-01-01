@@ -3,7 +3,7 @@
   "id": "gaskets-seals",
   "name": "Gaskets, O-Rings & Seals",
   "kind": "plugin",
-  "version": "0.2.0",
+  "version": "0.2.1",
   "licence": "Apache-2.0",
   "min_app_version": "0.75.0",
   "summary": "Fastener-bolted O-ring flanges, flat gaskets, cable grommets, and surface-aware PG gland and face O-ring groove cutouts with live squeeze feedback.",
@@ -22,7 +22,7 @@
   "permissions": [],
   "files": [
     {
-      "asset": "gaskets-seals-0.2.0.zip",
+      "asset": "gaskets-seals-0.2.1.zip",
       "role": "package"
     },
     {

@@ -1,7 +1,7 @@
 {
   "id": "gaskets-seals",
   "name": "Gaskets, O-Rings & Seals",
-  "version": "0.2.0",
+  "version": "0.2.1",
   "min_host_version": "0.75.0",
   "description": "Fastener-bolted flange seals and surface-aware panel cutouts: O-ring face-seal gland flanges, bolt-pattern flat gaskets, cable grommets, PG gland cutouts, and face O-ring grooves.",
   "capabilities": [
@@ -11,6 +11,9 @@
     "user-storage@0.1",
     "dialog@0.1"
   ],
+  "updates": {
+    "github": "Hainlein4711/solidcraft-gaskets-seals"
+  },
   "runtime": {
     "module": "gaskets-seals.wasm",
     "data_format": 1,
@@ -57,7 +60,8 @@
               "default": 25.0,
               "minimum": 8.0,
               "maximum": 200.0,
-              "x-solidcraft-section": "Flange"
+              "x-solidcraft-section": "Flange",
+              "x-solidcraft-help": "https://github.com/Hainlein4711/solidcraft-gaskets-seals#readme"
             },
             "outer_diameter_mm": {
               "type": "number",
@@ -130,7 +134,8 @@
               "maximum": 18.0,
               "x-solidcraft-section": "Bolt Pattern"
             }
-          }
+          },
+          "x-solidcraft-submit-label": "Create O-Ring Face-Seal Flange"
         }
       },
       {
@@ -151,7 +156,8 @@
               "default": 28.0,
               "minimum": 6.0,
               "maximum": 220.0,
-              "x-solidcraft-section": "Gasket"
+              "x-solidcraft-section": "Gasket",
+              "x-solidcraft-help": "https://github.com/Hainlein4711/solidcraft-gaskets-seals#readme"
             },
             "outer_diameter_mm": {
               "type": "number",
@@ -197,7 +203,8 @@
               "maximum": 18.0,
               "x-solidcraft-section": "Bolt Pattern"
             }
-          }
+          },
+          "x-solidcraft-submit-label": "Create Bolted Flat Gasket"
         }
       },
       {
@@ -217,7 +224,8 @@
               "default": 8.0,
               "minimum": 2.0,
               "maximum": 40.0,
-              "x-solidcraft-section": "Cable"
+              "x-solidcraft-section": "Cable",
+              "x-solidcraft-help": "https://github.com/Hainlein4711/solidcraft-gaskets-seals#readme"
             },
             "panel_hole_mm": {
               "type": "number",
@@ -255,7 +263,8 @@
               "maximum": 6.0,
               "x-solidcraft-section": "Flange"
             }
-          }
+          },
+          "x-solidcraft-submit-label": "Create Panel Cable Grommet"
         }
       },
       {
@@ -275,7 +284,8 @@
                 "type": "string"
               },
               "x-solidcraft-selection": "body",
-              "x-solidcraft-section": "Target"
+              "x-solidcraft-section": "Target",
+              "x-solidcraft-help": "https://github.com/Hainlein4711/solidcraft-gaskets-seals#readme"
             },
             "thread_od_mm": {
               "type": "number",
@@ -314,7 +324,10 @@
               "default": 28.0,
               "minimum": 14.0,
               "maximum": 90.0,
-              "x-solidcraft-visible-when": { "field": "add_nut_relief", "eq": true },
+              "x-solidcraft-visible-when": {
+                "field": "add_nut_relief",
+                "eq": true
+              },
               "x-solidcraft-section": "Locknut Relief"
             },
             "nut_relief_depth_mm": {
@@ -324,10 +337,14 @@
               "default": 0.0,
               "minimum": 0.0,
               "maximum": 12.0,
-              "x-solidcraft-visible-when": { "field": "add_nut_relief", "eq": true },
+              "x-solidcraft-visible-when": {
+                "field": "add_nut_relief",
+                "eq": true
+              },
               "x-solidcraft-section": "Locknut Relief"
             }
-          }
+          },
+          "x-solidcraft-submit-label": "Create PG/Metric Gland Panel Cutout"
         }
       },
       {
@@ -348,7 +365,8 @@
                 "type": "string"
               },
               "x-solidcraft-selection": "body",
-              "x-solidcraft-section": "Target"
+              "x-solidcraft-section": "Target",
+              "x-solidcraft-help": "https://github.com/Hainlein4711/solidcraft-gaskets-seals#readme"
             },
             "groove_mean_diameter_mm": {
               "type": "number",
@@ -386,7 +404,8 @@
               "maximum": 2.5,
               "x-solidcraft-section": "Gland"
             }
-          }
+          },
+          "x-solidcraft-submit-label": "Create Face O-Ring Groove Cutout"
         }
       },
       {
@@ -396,7 +415,8 @@
           "type": "object",
           "title": "Edit Last Seal",
           "x-solidcraft-icon": "icons/edit-last.svg",
-          "properties": {}
+          "properties": {},
+          "x-solidcraft-submit-label": "Edit Last Seal"
         }
       }
     ]

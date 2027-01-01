@@ -14,6 +14,13 @@ Fastener-bolted sealing hardware and panel feed-through plugin for [SolidCraft](
 - **PG/Metric Gland Panel Cutout** (`pg-gland-cutout`) — Cuts a threaded cable-gland clearance hole with optional anti-rotation keyway and locknut relief into an existing panel body.
 - **Edit Last Seal** (`edit-last`) — Reopens the previous seal or gasket dialog with its saved parameters.
 
+
+## Works well with
+
+- [Enclosures](https://workshop.solidcraft.io/plugin/hainlein/enclosures)
+- [FDM Mounts & Hardware](https://workshop.solidcraft.io/plugin/hainlein/fdm-mounts)
+- [Vac Adapter](https://workshop.solidcraft.io/plugin/hainlein/vac-adapter)
+
 ## License
 
 Dual-licensed under [MIT](LICENSE-MIT) or [Apache-2.0](LICENSE-APACHE).
