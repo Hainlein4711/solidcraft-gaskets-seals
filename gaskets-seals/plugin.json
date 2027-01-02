@@ -1,7 +1,7 @@
 {
   "id": "gaskets-seals",
   "name": "Gaskets, O-Rings & Seals",
-  "version": "0.3.1",
+  "version": "0.3.2",
   "min_host_version": "0.75.0",
   "description": "Fastener-bolted flange seals and surface-aware panel cutouts: O-ring face-seal gland flanges, bolt-pattern flat gaskets, cable grommets, PG gland cutouts, and face O-ring grooves.",
   "capabilities": [
@@ -333,10 +333,12 @@
             "targets": {
               "type": "array",
               "title": "Panel body",
-              "items": {
-                "type": "string"
+              "x-solidcraft-selection": {
+                "version": 1,
+                "accept": [
+                  "body"
+                ]
               },
-              "x-solidcraft-selection": "body",
               "x-solidcraft-section": "Target",
               "x-solidcraft-help": "https://github.com/Hainlein4711/solidcraft-gaskets-seals#readme"
             },
@@ -486,10 +488,12 @@
             "targets": {
               "type": "array",
               "title": "Target body",
-              "items": {
-                "type": "string"
+              "x-solidcraft-selection": {
+                "version": 1,
+                "accept": [
+                  "body"
+                ]
               },
-              "x-solidcraft-selection": "body",
               "x-solidcraft-section": "Target",
               "x-solidcraft-help": "https://github.com/Hainlein4711/solidcraft-gaskets-seals#readme"
             },
